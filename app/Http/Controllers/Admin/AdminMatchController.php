@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MatchModel;
 use App\Models\Team;
+use App\Services\PlayerNotificationService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
 class AdminMatchController extends Controller
@@ -53,7 +55,8 @@ class AdminMatchController extends Controller
             ])->withInput();
         }
 
-        MatchModel::create($validated);
+        $match = MatchModel::create($validated);
+        app(PlayerNotificationService::class)->refreshMatchReminders($match);
 
         return redirect()->route('admin.matches.index')->with('success', 'Pertandingan / jadwal berhasil ditambahkan!');
     }
@@ -69,6 +72,7 @@ class AdminMatchController extends Controller
     public function update(Request $request, $id)
     {
         $match = MatchModel::findOrFail($id);
+        $wasFinished = $match->is_finished;
 
         $validated = $request->validate([
             'team_a_id' => ['required', 'exists:ms_teams,id_team'],
@@ -96,7 +100,19 @@ class AdminMatchController extends Controller
             ])->withInput();
         }
 
+        $scheduleChanged = (int) $match->team_a_id !== (int) $validated['team_a_id']
+            || (int) $match->team_b_id !== (int) $validated['team_b_id']
+            || $match->tanggal?->toDateString() !== CarbonImmutable::parse($validated['tanggal'])->toDateString()
+            || CarbonImmutable::parse($match->jam)->format('H:i:s') !== CarbonImmutable::parse($validated['jam'])->format('H:i:s')
+            || $match->lokasi !== $validated['lokasi'];
+
         $match->update($validated);
+
+        if ($scheduleChanged || (!$wasFinished && $match->is_finished)) {
+            $notifications = app(PlayerNotificationService::class);
+            $notifications->refreshMatchReminders($match);
+            $notifications->determineMatchMvp($match->fresh());
+        }
 
         return redirect()->route('admin.matches.index')->with('success', 'Data pertandingan / hasil berhasil diperbarui!');
     }
@@ -104,7 +120,10 @@ class AdminMatchController extends Controller
     public function destroy($id)
     {
         $match = MatchModel::findOrFail($id);
+        $notifications = app(PlayerNotificationService::class);
+        $notifications->initializeMvpRaceLeaders();
         $match->delete();
+        $notifications->notifyMvpRaceLeaderChanges();
 
         return redirect()->route('admin.matches.index')->with('success', 'Pertandingan berhasil dihapus!');
     }

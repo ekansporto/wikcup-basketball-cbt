@@ -2,6 +2,7 @@
 
 namespace App\Exports\Sheets;
 
+use App\Exports\Concerns\AppliesDefaultSheetStyles;
 use App\Models\Statistic;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -13,6 +14,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class BoxScoreDetailSheet implements FromCollection, WithHeadings, WithMapping, WithTitle, ShouldAutoSize, WithStyles
 {
+    use AppliesDefaultSheetStyles;
+
     private int $row = 0;
 
     public function collection()
@@ -69,18 +72,5 @@ class BoxScoreDetailSheet implements FromCollection, WithHeadings, WithMapping, 
     public function title(): string
     {
         return 'Detail Box Score Laga';
-    }
-
-    public function styles(Worksheet $sheet): array
-    {
-        return [
-            1 => [
-                'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-                'fill' => [
-                    'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => 'F97316'],
-                ],
-            ],
-        ];
     }
 }

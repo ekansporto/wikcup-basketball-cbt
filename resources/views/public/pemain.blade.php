@@ -49,18 +49,25 @@
                 </h1>
 
                 <!-- Physical & Academic Info -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 max-w-xl mx-auto md:mx-0">
-                    <div class="bg-[#111C38] rounded-2xl p-3.5 border border-[#1E2D5A] text-center">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 max-w-2xl mx-auto md:mx-0">
+                    <div class="min-h-[76px] bg-[#111C38] rounded-2xl px-2.5 py-3 border border-[#1E2D5A] text-center flex flex-col justify-center">
                         <div class="text-[11px] text-slate-400 font-extrabold uppercase tracking-wider">Tinggi</div>
                         <div class="text-lg font-black text-white mt-0.5">{{ $player->tinggi_badan ? $player->tinggi_badan . ' cm' : '-' }}</div>
                     </div>
-                    <div class="bg-[#111C38] rounded-2xl p-3.5 border border-[#1E2D5A] text-center">
+                    <div class="min-h-[76px] bg-[#111C38] rounded-2xl px-2.5 py-3 border border-[#1E2D5A] text-center flex flex-col justify-center">
                         <div class="text-[11px] text-slate-400 font-extrabold uppercase tracking-wider">Berat</div>
                         <div class="text-lg font-black text-white mt-0.5">{{ $player->berat_badan ? $player->berat_badan . ' kg' : '-' }}</div>
                     </div>
-                    <div class="bg-[#111C38] rounded-2xl p-3.5 border border-[#1E2D5A] text-center col-span-2">
+                    <div class="min-h-[76px] bg-[#111C38] rounded-2xl px-2.5 py-3 border border-[#1E2D5A] text-center flex flex-col justify-center">
                         <div class="text-[11px] text-slate-400 font-extrabold uppercase tracking-wider">Kelas</div>
                         <div class="text-sm font-bold text-orange-400 mt-0.5 truncate">{{ $player->kelas_program ?: 'SMK Wikrama Bogor' }}</div>
+                    </div>
+                    <div class="min-h-[76px] rounded-2xl px-2.5 py-2.5 border border-amber-300/70 bg-white text-center flex flex-col items-center justify-center shadow-sm">
+                        <svg class="h-4 w-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4zM7 6H4v1a4 4 0 004 4M17 6h3v1a4 4 0 01-4 4"/>
+                        </svg>
+                        <div class="mt-0.5 text-base font-black leading-none text-amber-800">{{ $mvpAwardCount }}×</div>
+                        <div class="mt-1 text-[9px] font-black uppercase tracking-wider leading-tight text-amber-800">MVP</div>
                     </div>
                 </div>
             </div>
@@ -158,6 +165,7 @@
                 <span class="text-base sm:text-lg font-black text-amber-400">{{ $player->ft_percentage }}% <span class="text-[10px] text-slate-400 font-normal">({{ $player->total_free_throw_made }}/{{ $player->total_free_throw_attempted }})</span></span>
             </div>
         </div>
+
     </div>
 
     <!-- SECTION: RIWAYAT PERTANDINGAN -->

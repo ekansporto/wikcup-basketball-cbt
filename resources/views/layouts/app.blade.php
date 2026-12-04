@@ -73,6 +73,7 @@
                         </a>
                     @else
                         @if(Auth::user()->isPlayer())
+                            @include('components.player-notifications')
                             <a href="{{ route('player.profile') }}" 
                                 class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-bold shadow-sm transition">
                                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>

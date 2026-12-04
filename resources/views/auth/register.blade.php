@@ -143,7 +143,8 @@
                                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-xs sm:text-sm font-medium bg-slate-50/50 focus:bg-white outline-none transition shadow-sm pr-10"
                                        placeholder="Minimal 8 karakter (kombinasi)">
                                 <button type="button" onclick="togglePasswordVisibility('password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg class="eye-open w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg class="eye-closed w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18M10.58 10.59A2 2 0 0012 14a2 2 0 001.42-.59M9.88 5.09A10.4 10.4 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.79 9.79 0 01-2.1 3.48M6.61 6.61C4.62 7.77 3.06 9.65 2.458 12A9.79 9.79 0 006.2 17.37 10.4 10.4 0 0012 19"/></svg>
                                 </button>
                             </div>
                             <!-- Password Strength Criteria Hint -->
@@ -171,7 +172,8 @@
                                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-xs sm:text-sm font-medium bg-slate-50/50 focus:bg-white outline-none transition shadow-sm pr-10"
                                        placeholder="Ulangi password di atas">
                                 <button type="button" onclick="togglePasswordVisibility('password_confirmation')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg class="eye-open w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg class="eye-closed w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18M10.58 10.59A2 2 0 0012 14a2 2 0 001.42-.59M9.88 5.09A10.4 10.4 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.79 9.79 0 01-2.1 3.48M6.61 6.61C4.62 7.77 3.06 9.65 2.458 12A9.79 9.79 0 006.2 17.37 10.4 10.4 0 0012 19"/></svg>
                                 </button>
                             </div>
                         </div>
@@ -209,11 +211,13 @@
 <script>
     function togglePasswordVisibility(fieldId) {
         const input = document.getElementById(fieldId);
-        if (input.type === 'password') {
-            input.type = 'text';
-        } else {
-            input.type = 'password';
-        }
+        const button = input?.nextElementSibling;
+        if (!input || !button) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.querySelector('.eye-open')?.classList.toggle('hidden', show);
+        button.querySelector('.eye-closed')?.classList.toggle('hidden', !show);
+        button.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
     }
 </script>
 @endpush

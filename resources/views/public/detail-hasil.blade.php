@@ -105,6 +105,9 @@
                                     <img src="{{ $stat->player->foto_url }}" alt="{{ $stat->player->nama }}" class="w-8 h-8 rounded-lg object-cover bg-slate-100 border border-slate-200 shrink-0">
                                     <span class="text-xs text-slate-400 w-5">#{{ $stat->player->no_punggung }}</span>
                                     <span>{{ $stat->player->nama }}</span>
+                                    @if((int) $mvpPlayerId === (int) $stat->player->id_player)
+                                        <span class="text-[9px] px-1.5 py-0.5 bg-orange-100 text-orange-800 rounded-full font-black uppercase tracking-wider">MVP</span>
+                                    @endif
                                     @if($stat->player->is_captain)
                                         <span class="text-[9px] px-1 bg-amber-100 text-amber-800 rounded font-bold">C</span>
                                     @endif
@@ -172,6 +175,9 @@
                                     <img src="{{ $stat->player->foto_url }}" alt="{{ $stat->player->nama }}" class="w-8 h-8 rounded-lg object-cover bg-slate-100 border border-slate-200 shrink-0">
                                     <span class="text-xs text-slate-400 w-5">#{{ $stat->player->no_punggung }}</span>
                                     <span>{{ $stat->player->nama }}</span>
+                                    @if((int) $mvpPlayerId === (int) $stat->player->id_player)
+                                        <span class="text-[9px] px-1.5 py-0.5 bg-orange-100 text-orange-800 rounded-full font-black uppercase tracking-wider">MVP</span>
+                                    @endif
                                     @if($stat->player->is_captain)
                                         <span class="text-[9px] px-1 bg-amber-100 text-amber-800 rounded font-bold">C</span>
                                     @endif

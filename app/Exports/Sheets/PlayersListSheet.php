@@ -2,6 +2,7 @@
 
 namespace App\Exports\Sheets;
 
+use App\Exports\Concerns\AppliesDefaultSheetStyles;
 use App\Models\Player;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -13,6 +14,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class PlayersListSheet implements FromCollection, WithHeadings, WithMapping, WithTitle, ShouldAutoSize, WithStyles
 {
+    use AppliesDefaultSheetStyles;
+
     private int $row = 0;
 
     public function collection()
@@ -49,18 +52,5 @@ class PlayersListSheet implements FromCollection, WithHeadings, WithMapping, Wit
     public function title(): string
     {
         return 'Daftar Pemain';
-    }
-
-    public function styles(Worksheet $sheet): array
-    {
-        return [
-            1 => [
-                'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-                'fill' => [
-                    'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => 'F97316'],
-                ],
-            ],
-        ];
     }
 }

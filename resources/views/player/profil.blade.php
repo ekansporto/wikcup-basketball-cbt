@@ -193,39 +193,45 @@
         </div>
 
         @if($player)
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+                <div class="min-h-[112px] bg-gradient-to-b from-amber-50 to-white rounded-xl p-3 sm:p-3.5 border border-amber-200 text-center flex flex-col items-center justify-center">
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-700 leading-tight">Penghargaan MVP</div>
+                    <div class="text-2xl sm:text-[28px] font-black text-amber-600 mt-1 leading-none">{{ $mvpAwardCount }}</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">MVP Pertandingan</div>
+                </div>
+
                 <!-- Total PTS -->
-                <div class="bg-gradient-to-b from-orange-50 to-white rounded-2xl p-5 border border-orange-200 text-center">
-                    <div class="text-xs font-bold uppercase tracking-wider text-orange-600">Total Points</div>
-                    <div class="text-3xl font-black text-orange-600 mt-1">{{ $player->total_points }}</div>
+                <div class="min-h-[112px] bg-gradient-to-b from-orange-50 to-white rounded-xl p-3 sm:p-3.5 border border-orange-200 text-center flex flex-col items-center justify-center">
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-orange-600 leading-tight">Total Points</div>
+                    <div class="text-2xl sm:text-[28px] font-black text-orange-600 mt-1 leading-none">{{ $player->total_points }}</div>
                     <div class="text-[11px] text-slate-500 mt-0.5">{{ $player->ppg }} PPG</div>
                 </div>
 
                 <!-- Total REB -->
-                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 text-center">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Rebound</div>
-                    <div class="text-3xl font-black text-slate-800 mt-1">{{ $player->total_rebounds }}</div>
+                <div class="min-h-[112px] bg-slate-50 rounded-xl p-3 sm:p-3.5 border border-slate-200 text-center flex flex-col items-center justify-center">
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 leading-tight">Total Rebound</div>
+                    <div class="text-2xl sm:text-[28px] font-black text-slate-800 mt-1 leading-none">{{ $player->total_rebounds }}</div>
                     <div class="text-[11px] text-slate-500 mt-0.5">{{ $player->rpg }} RPG</div>
                 </div>
 
                 <!-- Total AST -->
-                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 text-center">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Assist</div>
-                    <div class="text-3xl font-black text-slate-800 mt-1">{{ $player->total_assists }}</div>
+                <div class="min-h-[112px] bg-slate-50 rounded-xl p-3 sm:p-3.5 border border-slate-200 text-center flex flex-col items-center justify-center">
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 leading-tight">Total Assist</div>
+                    <div class="text-2xl sm:text-[28px] font-black text-slate-800 mt-1 leading-none">{{ $player->total_assists }}</div>
                     <div class="text-[11px] text-slate-500 mt-0.5">{{ $player->apg }} APG</div>
                 </div>
 
                 <!-- Total STL -->
-                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 text-center">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Steal</div>
-                    <div class="text-3xl font-black text-slate-800 mt-1">{{ $player->total_steals }}</div>
+                <div class="min-h-[112px] bg-slate-50 rounded-xl p-3 sm:p-3.5 border border-slate-200 text-center flex flex-col items-center justify-center">
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 leading-tight">Total Steal</div>
+                    <div class="text-2xl sm:text-[28px] font-black text-slate-800 mt-1 leading-none">{{ $player->total_steals }}</div>
                     <div class="text-[11px] text-slate-500 mt-0.5">{{ $player->spg }} SPG</div>
                 </div>
 
                 <!-- Total BLK -->
-                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 text-center">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Block</div>
-                    <div class="text-3xl font-black text-slate-800 mt-1">{{ $player->total_blocks }}</div>
+                <div class="min-h-[112px] bg-slate-50 rounded-xl p-3 sm:p-3.5 border border-slate-200 text-center flex flex-col items-center justify-center">
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 leading-tight">Total Block</div>
+                    <div class="text-2xl sm:text-[28px] font-black text-slate-800 mt-1 leading-none">{{ $player->total_blocks }}</div>
                     <div class="text-[11px] text-slate-500 mt-0.5">{{ $player->bpg }} BPG</div>
                 </div>
             </div>

@@ -115,13 +115,19 @@
                                 <label for="password" class="block text-[11px] font-black uppercase tracking-wider text-slate-700">
                                     PASSWORD
                                 </label>
-                                <a href="#" onclick="alert('Silakan hubungi panitia turnamen untuk reset password akun Anda.'); return false;" class="text-[11px] font-bold text-cyan-600 hover:text-cyan-700">
+                                <a href="#" onclick="alert('Untuk mengatur ulang password akun Anda, silakan hubungi panitia turnamen WIKCUP. Panitia akan membantu melakukan verifikasi dan reset password akun Anda.'); return false;" class="text-[11px] font-bold text-cyan-600 hover:text-cyan-700">
                                     Lupa Password?
                                 </a>
                             </div>
-                            <input type="password" name="password" id="password" required
-                                   class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-xs sm:text-sm font-medium bg-slate-50/50 focus:bg-white outline-none transition shadow-sm"
-                                   placeholder="supersecretpassword">
+                            <div class="relative">
+                                <input type="password" name="password" id="password" required
+                                       class="w-full px-4 pr-11 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-xs sm:text-sm font-medium bg-slate-50/50 focus:bg-white outline-none transition shadow-sm"
+                                       placeholder="supersecretpassword">
+                                <button type="button" onclick="togglePasswordVisibility('password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Tampilkan password">
+                                    <svg class="eye-open w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg class="eye-closed w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18M10.58 10.59A2 2 0 0012 14a2 2 0 001.42-.59M9.88 5.09A10.4 10.4 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.79 9.79 0 01-2.1 3.48M6.61 6.61C4.62 7.77 3.06 9.65 2.458 12A9.79 9.79 0 006.2 17.37 10.4 10.4 0 0012 19"/></svg>
+                                </button>
+                            </div>
                             @error('password')
                                 <p class="text-xs text-rose-600 mt-1 font-semibold flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg> {{ $message }}</p>
                             @enderror
@@ -161,4 +167,18 @@
         </div>
     </div>
 </div>
+@push('scripts')
+<script>
+function togglePasswordVisibility(fieldId) {
+    const input = document.getElementById(fieldId);
+    const button = input?.nextElementSibling;
+    if (!input || !button) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.querySelector('.eye-open')?.classList.toggle('hidden', show);
+    button.querySelector('.eye-closed')?.classList.toggle('hidden', !show);
+    button.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+}
+</script>
+@endpush
 @endsection

@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Exports\Concerns\AppliesDefaultSheetStyles;
 use App\Models\MatchModel;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -12,6 +13,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class MatchesExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
 {
+    use AppliesDefaultSheetStyles;
+
     private int $row = 0;
 
     public function collection()
@@ -49,19 +52,6 @@ class MatchesExport implements FromCollection, WithHeadings, WithMapping, Should
             $match->teamB->nama_tim ?? '-',
             $match->lokasi ?? '-',
             $status,
-        ];
-    }
-
-    public function styles(Worksheet $sheet): array
-    {
-        return [
-            1 => [
-                'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-                'fill' => [
-                    'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => 'F97316'],
-                ],
-            ],
         ];
     }
 }

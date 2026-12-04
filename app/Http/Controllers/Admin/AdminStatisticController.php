@@ -8,6 +8,7 @@ use App\Models\Player;
 use App\Models\Statistic;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\PlayerNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -56,6 +57,8 @@ class AdminStatisticController extends Controller
     {
         $match = MatchModel::with(['teamA.players', 'teamB.players'])->findOrFail($matchId);
         $statsData = $request->input('stats', []);
+        $notifications = app(PlayerNotificationService::class);
+        $notifications->initializeMvpRaceLeaders();
 
         $totalA = 0;
         $totalB = 0;
@@ -120,9 +123,19 @@ class AdminStatisticController extends Controller
             'skor_tim_a' => $totalA,
             'skor_tim_b' => $totalB,
         ]);
+        $notifications->notifyMvpRaceLeaderChanges();
+        $mvpResult = $notifications->determineMatchMvp($match->fresh());
+        if ($match->is_finished) {
+            $notifications->refreshMatchReminders($match);
+        }
 
-        return redirect()->route('admin.statistics.index', ['match_id' => $match->id_match])
-            ->with('success', "Statistik Box Score untuk {$match->teamA->nama_tim} vs {$match->teamB->nama_tim} berhasil disimpan! Skor otomatis diperbarui ({$totalA} - {$totalB}) dan terintegrasi ke seluruh web publik.");
+        $redirect = redirect()->route('admin.statistics.index', ['match_id' => $match->id_match]);
+        if (($mvpResult['status'] ?? null) === 'tie') {
+            $redirect->with('warning', 'Statistik EFF, plus_minus, dan PTS menghasilkan nilai sama untuk: '
+                . $mvpResult['players'] . '. Admin perlu menentukan MVP pertandingan secara manual.');
+        }
+
+        return $redirect->with('success', "Statistik Box Score untuk {$match->teamA->nama_tim} vs {$match->teamB->nama_tim} berhasil disimpan! Skor otomatis diperbarui ({$totalA} - {$totalB}) dan terintegrasi ke seluruh web publik.");
     }
 
     /**
@@ -188,6 +201,9 @@ class AdminStatisticController extends Controller
                 }
             }
 
+            $notifications = app(PlayerNotificationService::class);
+            $notifications->initializeMvpRaceLeaders();
+
             $player->update([
                 'id_team' => $teamId,
                 'no_punggung' => $validated['no_punggung'],
@@ -196,6 +212,7 @@ class AdminStatisticController extends Controller
                 'kelas_program' => $validated['kelas_program'] ?? $player->kelas_program,
                 'is_captain' => $isCaptain,
             ]);
+            $notifications->notifyMvpRaceLeaderChanges();
 
             return redirect()->back()
                 ->with('success', "Data pemain '{$player->nama}' (#{$player->no_punggung} - {$teamName})" . ($isCaptain ? " [👑 Team Captain]" : "") . " berhasil diperbarui!");
@@ -305,6 +322,9 @@ class AdminStatisticController extends Controller
             }
         }
 
+        $notifications = app(PlayerNotificationService::class);
+        $notifications->initializeMvpRaceLeaders();
+
         $player->update([
             'id_team' => $teamId,
             'nama' => $validated['nama'],
@@ -316,6 +336,7 @@ class AdminStatisticController extends Controller
             'berat_badan' => $validated['berat_badan'] ?? null,
             'is_captain' => $isCaptain,
         ]);
+        $notifications->notifyMvpRaceLeaderChanges();
 
         if ($player->user && $player->user->name !== $validated['nama']) {
             $player->user->update(['name' => $validated['nama']]);
@@ -359,6 +380,8 @@ class AdminStatisticController extends Controller
     {
         $statistic = Statistic::with('match')->findOrFail($id);
         $match = $statistic->match;
+        $notifications = app(PlayerNotificationService::class);
+        $notifications->initializeMvpRaceLeaders();
         $statistic->delete();
 
         // Recalculate score for the match
@@ -378,6 +401,8 @@ class AdminStatisticController extends Controller
                 'skor_tim_b' => $totalB,
             ]);
         }
+        app(PlayerNotificationService::class)->determineMatchMvp($match?->fresh() ?? $match);
+        $notifications->notifyMvpRaceLeaderChanges();
 
         return redirect()->route('admin.statistics.index', $match ? ['match_id' => $match->id_match] : [])
             ->with('success', 'Data statistik pemain pada pertandingan ini berhasil dihapus.');
@@ -389,12 +414,16 @@ class AdminStatisticController extends Controller
     public function clearMatchStats($matchId)
     {
         $match = MatchModel::findOrFail($matchId);
+        $notifications = app(PlayerNotificationService::class);
+        $notifications->initializeMvpRaceLeaders();
         Statistic::where('id_match', $match->id_match)->delete();
 
         $match->update([
             'skor_tim_a' => null,
             'skor_tim_b' => null,
         ]);
+        app(PlayerNotificationService::class)->determineMatchMvp($match->fresh());
+        $notifications->notifyMvpRaceLeaderChanges();
 
         return redirect()->route('admin.statistics.index', ['match_id' => $match->id_match])
             ->with('success', 'Seluruh data statistik box score pertandingan ini telah di-reset.');

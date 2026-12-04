@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Player;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\PlayerNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -34,8 +35,22 @@ class PlayerProfileController extends Controller
         }
 
         $teams = Team::orderBy('nama_tim', 'asc')->get();
+        $mvpAwardCount = 0;
+        if ($player) {
+            $notificationService = app(\App\Services\PlayerNotificationService::class);
+            foreach ($player->statistics as $stat) {
+                $match = $stat->match;
+                if (!$match || !$match->is_finished) {
+                    continue;
+                }
+                $mvpResult = $notificationService->getMatchMvpCandidate($match);
+                if ((int) ($mvpResult['mvp_player_id'] ?? 0) === (int) $player->id_player) {
+                    $mvpAwardCount++;
+                }
+            }
+        }
 
-        return view('player.profil', compact('user', 'player', 'teams'));
+        return view('player.profil', compact('user', 'player', 'teams', 'mvpAwardCount'));
     }
 
     public function update(Request $request)
@@ -149,6 +164,8 @@ class PlayerProfileController extends Controller
         if ($user->name !== $validated['nama']) {
             $user->update(['name' => $validated['nama']]);
         }
+
+        app(PlayerNotificationService::class)->sendDueMatchReminders();
 
         return redirect()->route('player.profile')->with('success', 'Profil pemain Anda berhasil diperbarui!');
     }

@@ -44,6 +44,9 @@ class ResultController extends Controller
             return $stat->player && $stat->player->id_team == $match->team_b_id;
         });
 
-        return view('public.detail-hasil', compact('match', 'teamAStats', 'teamBStats'));
+        $mvpResult = app(\App\Services\PlayerNotificationService::class)->getMatchMvpCandidate($match);
+        $mvpPlayerId = (int) ($mvpResult['mvp_player_id'] ?? 0);
+
+        return view('public.detail-hasil', compact('match', 'teamAStats', 'teamBStats', 'mvpPlayerId'));
     }
 }

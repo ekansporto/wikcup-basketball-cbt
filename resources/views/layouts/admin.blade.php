@@ -45,6 +45,14 @@
                     Tim & Pemain
                 </a>
 
+                <a href="{{ route('admin.players.index') }}"
+                   class="flex items-center gap-3 px-6 py-3 transition-colors {{ request()->routeIs('admin.players.*') ? 'bg-slate-800 text-white border-l-4 border-orange-600' : 'text-slate-400 hover:text-white hover:bg-slate-800 border-l-4 border-transparent' }}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m12-13a4 4 0 11-8 0 4 4 0 018 0zm6 13v-2a4 4 0 00-3-3.87M18 3.13a4 4 0 010 7.75"/>
+                    </svg>
+                    Kelola Pemain
+                </a>
+
                 <a href="{{ route('admin.matches.index') }}" 
                    class="flex items-center gap-3 px-6 py-3 transition-colors {{ request()->routeIs('admin.matches.*') ? 'bg-slate-800 text-white border-l-4 border-orange-600' : 'text-slate-400 hover:text-white hover:bg-slate-800 border-l-4 border-transparent' }}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

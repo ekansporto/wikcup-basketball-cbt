@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MatchModel;
 use App\Models\Player;
 use App\Models\Team;
+use App\Services\PlayerNotificationService;
 use Illuminate\Http\Request;
 
 class TeamPlayerController extends Controller
@@ -77,6 +78,21 @@ class TeamPlayerController extends Controller
             return $stat->match ? $stat->match->tanggal->timestamp : 0;
         });
 
-        return view('public.pemain', compact('player', 'statistics'));
+        $mvpAwardCount = 0;
+        $notificationService = app(PlayerNotificationService::class);
+
+        foreach ($statistics as $stat) {
+            $match = $stat->match;
+            if (!$match || !$match->is_finished) {
+                continue;
+            }
+
+            $mvpResult = $notificationService->getMatchMvpCandidate($match);
+            if ((int) ($mvpResult['mvp_player_id'] ?? 0) === (int) $player->id_player) {
+                $mvpAwardCount++;
+            }
+        }
+
+        return view('public.pemain', compact('player', 'statistics', 'mvpAwardCount'));
     }
 }

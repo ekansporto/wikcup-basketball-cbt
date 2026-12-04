@@ -79,39 +79,39 @@ class StatisticController extends Controller
             if ($gender && in_array($gender, ['Boys', 'Girls'])) {
                 $query->where(function ($q) use ($gender) {
                     $q->where('ms_players.gender', $gender)
-                      ->orWhere('ms_teams.kategori', $gender === 'Boys' ? 'Putra' : 'Putri')
-                      ->orWhere('ms_players.gender', $gender === 'Boys' ? 'Putra' : 'Putri');
+                        ->orWhere('ms_teams.kategori', $gender === 'Boys' ? 'Putra' : 'Putri')
+                        ->orWhere('ms_players.gender', $gender === 'Boys' ? 'Putra' : 'Putri');
                 });
             }
 
             if (!empty($school)) {
                 $query->where(function ($q) use ($school) {
                     $q->where('ms_teams.nama_tim', 'LIKE', "%{$school}%")
-                      ->orWhere('ms_players.nama', 'LIKE', "%{$school}%")
-                      ->orWhere('ms_players.kelas_program', 'LIKE', "%{$school}%");
+                        ->orWhere('ms_players.nama', 'LIKE', "%{$school}%")
+                        ->orWhere('ms_players.kelas_program', 'LIKE', "%{$school}%");
                 });
             }
 
             $rankings = $query->select(
-                    'tr_statistics.id_player',
-                    $selectTotal,
-                    DB::raw("COUNT(tr_statistics.id_match) as gp"),
-                    $selectAvg,
-                    DB::raw("SUM(tr_statistics.poin) as sum_poin"),
-                    DB::raw("SUM(tr_statistics.rebound) as sum_rebound"),
-                    DB::raw("SUM(tr_statistics.assist) as sum_assist"),
-                    DB::raw("SUM(tr_statistics.steal) as sum_steal"),
-                    DB::raw("SUM(tr_statistics.block) as sum_block"),
-                    DB::raw("SUM(tr_statistics.three_point_made) as sum_3pm"),
-                    DB::raw("SUM(tr_statistics.three_point_attempted) as sum_3pa"),
-                    DB::raw("SUM(tr_statistics.two_point_made) as sum_2pm"),
-                    DB::raw("SUM(tr_statistics.two_point_attempted) as sum_2pa"),
-                    DB::raw("SUM(tr_statistics.free_throw_made) as sum_ftm"),
-                    DB::raw("SUM(tr_statistics.free_throw_attempted) as sum_fta"),
-                    DB::raw("SUM(tr_statistics.fgm) as sum_fgm"),
-                    DB::raw("SUM(tr_statistics.fga) as sum_fga"),
-                    DB::raw("SUM(tr_statistics.turnover) as sum_to")
-                )
+                'tr_statistics.id_player',
+                $selectTotal,
+                DB::raw("COUNT(tr_statistics.id_match) as gp"),
+                $selectAvg,
+                DB::raw("SUM(tr_statistics.poin) as sum_poin"),
+                DB::raw("SUM(tr_statistics.rebound) as sum_rebound"),
+                DB::raw("SUM(tr_statistics.assist) as sum_assist"),
+                DB::raw("SUM(tr_statistics.steal) as sum_steal"),
+                DB::raw("SUM(tr_statistics.block) as sum_block"),
+                DB::raw("SUM(tr_statistics.three_point_made) as sum_3pm"),
+                DB::raw("SUM(tr_statistics.three_point_attempted) as sum_3pa"),
+                DB::raw("SUM(tr_statistics.two_point_made) as sum_2pm"),
+                DB::raw("SUM(tr_statistics.two_point_attempted) as sum_2pa"),
+                DB::raw("SUM(tr_statistics.free_throw_made) as sum_ftm"),
+                DB::raw("SUM(tr_statistics.free_throw_attempted) as sum_fta"),
+                DB::raw("SUM(tr_statistics.fgm) as sum_fgm"),
+                DB::raw("SUM(tr_statistics.fga) as sum_fga"),
+                DB::raw("SUM(tr_statistics.turnover) as sum_to")
+            )
                 ->groupBy('tr_statistics.id_player')
                 ->orderByDesc('total_val')
                 ->orderByDesc('avg_val')

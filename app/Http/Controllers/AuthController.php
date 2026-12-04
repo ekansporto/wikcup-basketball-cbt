@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
@@ -36,12 +37,26 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
+            $user = Auth::user();
 
-            if (Auth::user()->role === 'admin') {
+            if (!($user instanceof User)) {
+                throw new \LogicException('The authenticated user must be an application user.');
+            }
+
+            if ($user->role === 'admin') {
                 return redirect()->intended(route('admin.dashboard'))->with('success', 'Selamat datang di Dashboard Admin WIKCUP!');
             }
 
-            return redirect()->intended(route('player.profile'))->with('success', 'Selamat datang kembali, ' . Auth::user()->name . '!');
+            if (
+                $user->isPlayer()
+                && Cache::store('file')->has(User::passwordChangeRequiredCacheKey($user->id_user))
+            ) {
+                return redirect()->route('player.password.change');
+            }
+
+            return redirect()->intended(route('player.profile'))
+                ->with('success', 'Selamat datang kembali, ' . $user->name . '!')
+                ->with('just_logged_in', true);
         }
 
         return back()->withErrors([
@@ -90,6 +105,55 @@ class AuthController extends Controller
         ]);
 
         return redirect()->route('login')->with('success', 'Akun berhasil dibuat! Silakan masuk dengan email dan password yang telah Anda daftarkan.');
+    }
+
+    public function showRequiredPasswordChange()
+    {
+        $user = Auth::user();
+        if (!($user instanceof User)) {
+            abort(403);
+        }
+        abort_unless($user->isPlayer(), 403);
+
+        if (!Cache::store('file')->has(User::passwordChangeRequiredCacheKey($user->id_user))) {
+            return redirect()->route('player.profile');
+        }
+
+        return view('auth.change-password');
+    }
+
+    public function updateRequiredPassword(Request $request)
+    {
+        $user = Auth::user();
+        if (!($user instanceof User)) {
+            abort(403);
+        }
+        abort_unless($user->isPlayer(), 403);
+
+        $cacheKey = User::passwordChangeRequiredCacheKey($user->id_user);
+        if (!Cache::store('file')->has($cacheKey)) {
+            return redirect()->route('player.profile');
+        }
+
+        $validated = $request->validate([
+            'password' => [
+                'required',
+                'string',
+                Password::min(8)->letters()->mixedCase()->numbers()->symbols(),
+                'confirmed',
+            ],
+        ], [
+            'password.required' => 'Password baru wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        $user->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        Cache::store('file')->forget($cacheKey);
+
+        return redirect()->route('player.profile')->with('success', 'Password berhasil diperbarui.');
     }
 
     public function logout(Request $request)
